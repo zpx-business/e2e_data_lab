@@ -1,0 +1,3 @@
+version,effective_from,name,fixed_fee_per_month,source_url,notes
+2023-04-01,2023-04-01,示範工業電價（2023-04-01 版）,0.0,https://www.taipower.com.tw/,簡化示範級距，非台電正式公告；請以 ingest/taipower_rates.py 載入官方電價表。
+2024-10-16,2024-10-16,示範工業電價（2024-10-16 版）,0.0,https://www.taipower.com.tw/,簡化示範級距，非台電正式公告；請以 ingest/taipower_rates.py 載入官方電價表。

@@ -1,0 +1,33 @@
+HTTP/2 201 
+date: Thu, 17 Dec 2026 10:36:46 GMT
+content-type: application/json; charset=utf-8
+content-length: 6383
+cache-control: private, max-age=60, s-maxage=60
+vary: Accept, Authorization, Cookie, X-GitHub-OTP,Accept-Encoding, Accept, X-Requested-With
+etag: "27722e7c3f19c9cfb83ff33ce31e75af13bada6053f949a70da69cb0a54e631c"
+x-oauth-scopes: repo, workflow
+x-accepted-oauth-scopes: public_repo, repo
+github-authentication-token-expiration: 2027-01-16 10:36:28 UTC
+location: https://api.github.com/repos/zpx-business/e2e_data_lab
+x-github-media-type: github.v3; format=json
+deprecation: Tue, 10 Mar 2026 00:00:00 GMT
+sunset: Fri, 10 Mar 2028 00:00:00 GMT
+link: <https://docs.github.com/en/rest/about-the-rest-api/api-versions>; rel="deprecation"; type="text/html"
+x-github-api-version-selected: 2022-11-28
+access-control-expose-headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+access-control-allow-origin: *
+strict-transport-security: max-age=31536000; includeSubdomains; preload
+x-frame-options: deny
+x-content-type-options: nosniff
+x-xss-protection: 0
+referrer-policy: origin-when-cross-origin, strict-origin-when-cross-origin
+content-security-policy: default-src 'none'
+server: github.com
+x-ratelimit-limit: 5000
+x-ratelimit-remaining: 4998
+x-ratelimit-reset: 1797507216
+x-ratelimit-used: 2
+x-ratelimit-resource: core
+x-github-request-id: EB04:10AB05:A1FFA5:10092D0:6B23BB3A
+x-github-edge-region: japaneast
+

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣工業用電趨勢與電價試算</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <h1>台灣工業用電趨勢與電價試算</h1>
+  <p class="source-note" id="sourceNote">用電：台電各縣市工業用電（2023-01 至 2026-09，真實開放資料）；電價與氣候：示範資料，僅供專題展示，非正式統計。</p>
+</header>
+
+<section class="panel filter-panel" id="filterPanel">
+  <h2>篩選條件</h2>
+  <div class="filter-row">
+    <div class="filter-group">
+      <label class="filter-label">城市</label>
+      <div class="city-checks" id="cityChecks"></div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">起始年份</label>
+      <select id="startYear"></select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">結束年份</label>
+      <select id="endYear"></select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">月份</label>
+      <select id="month"></select>
+    </div>
+  </div>
+  <p class="hint">變更後自動重新查詢（約 300 毫秒緩衝）。</p>
+</section>
+
+<section class="kpi-grid" id="kpiGrid">
+  <div class="kpi-card"><div class="kpi-label">期間總用電量</div><div class="kpi-value" id="kpiTotal">-</div><div class="kpi-unit">kWh</div></div>
+  <div class="kpi-card"><div class="kpi-label">用電最高城市</div><div class="kpi-value" id="kpiTopCity">-</div></div>
+  <div class="kpi-card"><div class="kpi-label">試算總電費</div><div class="kpi-value" id="kpiCost">-</div><div class="kpi-unit">元</div></div>
+  <div class="kpi-card"><div class="kpi-label">平均單位電價</div><div class="kpi-value" id="kpiUnitPrice">-</div><div class="kpi-unit">元/kWh</div></div>
+</section>
+
+<section class="chart-grid" id="chartGrid">
+  <div class="chart-card"><h3>年度總用電量（按城市）</h3><div class="chart-wrap"><canvas id="chart-annual"></canvas></div><div class="chart-empty" id="empty-annual">無資料</div></div>
+  <div class="chart-card"><h3>月度用電趨勢（各城市）</h3><div class="chart-wrap"><canvas id="chart-trend"></canvas></div><div class="chart-empty" id="empty-trend">無資料</div></div>
+  <div class="chart-card"><h3>城市用電占比（所選期間）</h3><div class="chart-wrap"><canvas id="chart-share"></canvas></div><div class="chart-empty" id="empty-share">無資料</div></div>
+  <div class="chart-card"><h3>年增率（各城市）</h3><div class="chart-wrap"><canvas id="chart-yoy"></canvas></div><div class="chart-empty" id="empty-yoy">無資料</div></div>
+  <div class="chart-card"><h3>用電量與月均溫（雙軸）</h3><div class="chart-wrap"><canvas id="chart-weather"></canvas></div><div class="chart-empty" id="empty-weather">無資料</div></div>
+  <div class="chart-card"><h3>電費試算級距堆疊</h3><div class="chart-wrap"><canvas id="chart-cost"></canvas></div><div class="chart-empty" id="empty-cost">無資料</div></div>
+</section>
+
+<section class="panel simulator-panel" id="simulatorPanel">
+  <h2>電費試算器</h2>
+  <p class="hint">電價以明確版本試算，企業用電量採假設情境，不代表個別企業實際電費。</p>
+  <div class="sim-row">
+    <div class="sim-field"><label>假設月用電量 (kWh)</label><input type="number" id="simKwh" value="500000" min="0" step="1000"></div>
+    <div class="sim-field"><label>月份</label><select id="simMonth"></select></div>
+    <div class="sim-field"><label>電價版本（明確版本）</label><select id="simTariff"></select></div>
+    <div class="sim-field sim-button"><button type="button" id="simCalc">試算</button></div>
+  </div>
+  <div class="sim-result" id="simResult"></div>
+  <p class="disclaimer" id="costDisclaimer"></p>
+</section>
+
+<div id="errorBox" class="msg-box error" hidden></div>
+<div id="loadingBox" class="msg-box loading" hidden>載入中...</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
