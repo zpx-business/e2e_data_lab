@@ -127,14 +127,14 @@ curl -s http://127.0.0.1:8000/health
 ### 1. 匯出本機資料庫
 
 ```bash
-mkdir -p /tmp/opencode/dragon_sync
-python scripts/backup_sync.py dump --output /tmp/opencode/dragon_sync
+mkdir -p /tmp/dragon_sync
+python scripts/backup_sync.py dump --output /tmp/dragon_sync
 ```
 
 輸出：
 
 ```text
-dumped /home/dennis/dragon/data/dragon.db -> /tmp/opencode/dragon_sync/dragon.db
+dumped /path/to/dragon/data/dragon.db -> /tmp/dragon_sync/dragon.db
 ```
 
 ### 2. 建立 standby 並還原
@@ -142,14 +142,14 @@ dumped /home/dennis/dragon/data/dragon.db -> /tmp/opencode/dragon_sync/dragon.db
 最簡單的演練方式是把 dump 檔當成 standby：
 
 ```bash
-cp /tmp/opencode/dragon_sync/dragon.db /tmp/opencode/dragon_sync/standby.db
+cp /tmp/dragon_sync/dragon.db /tmp/dragon_sync/standby.db
 ```
 
 ### 3. 驗證筆數
 
 ```bash
 python scripts/backup_sync.py verify \
-  --standby-url sqlite:////tmp/opencode/dragon_sync/standby.db
+  --standby-url sqlite:////tmp/dragon_sync/standby.db
 ```
 
 目前輸出：
@@ -168,14 +168,14 @@ SQLite 的絕對路徑寫法是四個斜線：`sqlite:////tmp/...`。
 
 ```bash
 python scripts/failover_check.py \
-  --standby-url sqlite:////tmp/opencode/dragon_sync/standby.db
+  --standby-url sqlite:////tmp/dragon_sync/standby.db
 ```
 
 目前輸出：
 
 ```text
-primary:  sqlite:////home/dennis/dragon/data/dragon.db
-standby:  sqlite:////tmp/opencode/dragon_sync/standby.db
+primary:  sqlite:////path/to/dragon/data/dragon.db
+standby:  sqlite:////tmp/dragon_sync/standby.db
 primary reachable:  True
 standby reachable:  True
 cities: primary=3 standby=3 OK
@@ -192,7 +192,7 @@ next step: promote the standby and point the application at its DATABASE_URL
 ```bash
 python scripts/backup_sync.py sync \
   --target s3://example-bucket/dragon/ \
-  --source /tmp/opencode/dragon_sync/dragon.db \
+  --source /tmp/dragon_sync/dragon.db \
   --dry-run
 ```
 
@@ -203,15 +203,15 @@ python scripts/backup_sync.py sync \
 ```bash
 export DATABASE_URL='postgresql+psycopg://dragon:change-me@db-primary.example.internal:5432/dragon?sslmode=require'
 
-python scripts/backup_sync.py dump --output /tmp/opencode/dragon_sync
-# 產出 /tmp/opencode/dragon_sync/dragon.sql
+python scripts/backup_sync.py dump --output /tmp/dragon_sync
+# 產出 /tmp/dragon_sync/dragon.sql
 ```
 
 還原到 standby：
 
 ```bash
 psql 'postgresql://dragon:change-me@db-standby.example.internal:5432/dragon?sslmode=require' \
-  -f /tmp/opencode/dragon_sync/dragon.sql
+  -f /tmp/dragon_sync/dragon.sql
 ```
 
 目前 `dump` 產出的是 plain SQL。`pg_restore` 只接受 archive 格式，不能直接還原 plain SQL；`restore` 子命令會優先找 `pg_restore`，所以在 PostgreSQL 上可能失敗。正式流程請直接用 `psql -f`，或把 dump 改成 `pg_dump --format=custom` 後再使用 `pg_restore`。這是腳本目前的已知限制。

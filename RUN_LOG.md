@@ -80,7 +80,7 @@ cwa_weather     fallback  135   (CWA_API_KEY is empty)
 備援：
 
 ```
-dumped data/dragon.db -> /tmp/opencode/dragon_backup_rel/dragon.db
+dumped data/dragon.db -> /tmp/dragon_backup_rel/dragon.db
 tariff_versions: local=2 standby=2 OK
 tariff_tiers: local=20 standby=20 OK
 PASS: local and standby row counts match

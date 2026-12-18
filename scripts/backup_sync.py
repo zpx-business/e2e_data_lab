@@ -1,10 +1,10 @@
 """Backup, restore, sync, and verify for the dragon database.
 
 Usage:
-    python scripts/backup_sync.py dump --output /tmp/opencode/dragon_backup
-    python scripts/backup_sync.py restore --input /tmp/opencode/dragon_backup/dragon.db --yes
+    python scripts/backup_sync.py dump --output /tmp/dragon_backup
+    python scripts/backup_sync.py restore --input /tmp/dragon_backup/dragon.db --yes
     python scripts/backup_sync.py sync --target s3://bucket/dragon/ --dry-run
-    python scripts/backup_sync.py verify --standby-url sqlite:////tmp/opencode/standby/dragon.db
+    python scripts/backup_sync.py verify --standby-url sqlite:////tmp/standby/dragon.db
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@ row counts match, and that the latest (year, month) of energy_usage matches.
 Prints a clear PASS/FAIL plus the next manual step. Performs no writes.
 
 Usage:
-    python scripts/failover_check.py --standby-url sqlite:////tmp/opencode/standby/dragon.db
+    python scripts/failover_check.py --standby-url sqlite:////tmp/standby/dragon.db
 """
 
 from __future__ import annotations
