@@ -188,13 +188,12 @@ dragon/
 
 ## 已知限制
 
-- Dashboard 頁首的資料聲明仍寫「示範樣本種子資料」，但用電已經是真實快照；判斷資料性質時應以資料庫的 `source` 欄與 API 回傳為準。
 - 氣象與電價尚未換成官方資料；正式報告前應以台電公告與氣象署觀測替換，並標明版本與抓取日期。
-- `/health` 在資料庫查詢失敗時仍回傳 `status: ok` 與 `cities: 0`，監控不能只看 HTTP 200。
+- `/health` 在資料庫查詢失敗時會回傳 HTTP `503` 與 `status: "error"`、`cities: 0`，但若資料庫連線正常且為空庫（`cities: 0`）仍回傳 HTTP `200`；監控時應同時檢查狀態碼與 `cities`。
 - API 沒有認證、速率限制與分頁；CORS 允許所有來源，正式環境應收斂。
 - 沒有 Alembic，`create_all()` 不會處理既有欄位變更。
 - PostgreSQL 驅動 `psycopg` 不在 `requirements.txt`，切換前要另外安裝。
-- `scripts/backup_sync.py` 的筆數驗證只涵蓋四個表，未包含 `tariff_versions` 與 `ingestion_runs`。
+- `scripts/backup_sync.py` 與 `scripts/failover_check.py` 的筆數驗證涵蓋五個表（`cities`、`energy_usage`、`weather_monthly`、`tariff_versions`、`tariff_tiers`），未包含 `ingestion_runs`。
 
 ## 文件
 

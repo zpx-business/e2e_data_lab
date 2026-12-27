@@ -35,7 +35,7 @@ curl http://127.0.0.1:8000/health
 }
 ```
 
-`database` 只看 `DATABASE_URL` 是否以 `postgresql` 開頭，因此可能出現 `sqlite` 或 `postgresql`。若使用 `postgres://` 這種沒有 `postgresql` 前綴的 URL，會誤報為 `sqlite`。`cities` 是對 `cities` 表執行 `count` 的結果。查詢失敗時程式會捕捉例外並回傳 0，HTTP 狀態仍是 200；監控時應同時檢查 `cities` 是否大於 0。
+`database` 只看 `DATABASE_URL` 是否以 `postgresql` 開頭，因此可能出現 `sqlite` 或 `postgresql`。若使用 `postgres://` 這種沒有 `postgresql` 前綴的 URL，會誤報為 `sqlite`。`cities` 是對 `cities` 表執行 `count` 的結果。查詢失敗時程式會捕捉例外並回傳 HTTP `503` 與 `{"status": "error", "database": "<backend>", "cities": 0}`；若查詢成功但為空庫（`cities` 為 0），HTTP 狀態仍為 `200`，因此監控時建議同時檢查狀態碼與 `cities` 是否大於 0。
 
 ## 中繼資料
 
