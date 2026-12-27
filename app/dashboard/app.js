@@ -13,6 +13,8 @@ const state = {
   latestSummary: null,
   latestTrend: null,
   latestCost: null,
+  costView: 'amount',
+  costLog: false,
   charts: {},
 };
 
@@ -217,26 +219,86 @@ function renderWeather(usageSeries, weatherSeries) {
   });
 }
 
+function tierRangeText(b) {
+  const upper = b.max_kwh == null ? '以上' : b.max_kwh.toLocaleString('zh-Hant-TW');
+  return b.min_kwh.toLocaleString('zh-Hant-TW') + ' ~ ' + upper;
+}
+
+function renderCostTable(breakdown, totalCost) {
+  const body = $('costTableBody');
+  if (!body) return;
+  if (!breakdown || breakdown.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="cost-table-empty">無資料</td></tr>';
+    return;
+  }
+  body.innerHTML = breakdown.map(function (b) {
+    const pct = totalCost > 0 ? (b.cost / totalCost * 100) : 0;
+    return '<tr>' +
+      '<td>第 ' + b.tier_no + ' 級</td>' +
+      '<td>' + tierRangeText(b) + '<div class="cost-sub">本級 ' + Number(b.kwh_in_tier).toLocaleString('zh-Hant-TW') + ' kWh</div></td>' +
+      '<td>' + Number(b.rate_per_kwh).toLocaleString('zh-Hant-TW', { maximumFractionDigits: 4 }) + '</td>' +
+      '<td>' + Math.round(Number(b.cost)).toLocaleString('zh-Hant-TW') + '</td>' +
+      '<td>' + pct.toLocaleString('zh-Hant-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%</td>' +
+    '</tr>';
+  }).join('');
+}
+
 function renderCost(breakdown) {
+  const totalCost = (breakdown || []).reduce(function (sum, b) { return sum + (Number(b.cost) || 0); }, 0);
+  renderCostTable(breakdown, totalCost);
+
   if (!breakdown || breakdown.length === 0) {
     showChart('chart-cost', false);
     return;
   }
   showChart('chart-cost', true);
+
+  const isPercent = state.costView === 'percent';
+  const useLog = !isPercent && !!state.costLog;
+  const labels = breakdown.map(function (b) { return '第 ' + b.tier_no + ' 級'; });
+  const values = breakdown.map(function (b) {
+    if (isPercent) return totalCost > 0 ? (b.cost / totalCost * 100) : 0;
+    return Number(b.cost) || 0;
+  });
+  const colors = breakdown.map(function (_, i) { return colorFor(i); });
+
+  const xTitle = isPercent ? '占比 (%)' : (useLog ? '電費（元，對數刻度）' : '電費（元）');
+  const valueLabel = isPercent ? '占比' : '電費';
+
   renderChart('chart-cost', 'bar', {
-    labels: ['電費'],
-    datasets: breakdown.map(function (b, i) {
-      return {
-        label: '第 ' + b.tier_no + ' 級距',
-        data: [b.cost],
-        backgroundColor: colorFor(i),
-      };
-    }),
+    labels: labels,
+    datasets: [{
+      label: valueLabel,
+      data: values,
+      backgroundColor: colors,
+      borderColor: colors,
+      borderWidth: 1,
+    }],
   }, {
-    plugins: { title: { display: true, text: '電費試算級距堆疊' } },
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: isPercent ? '各級距電費占比' : '各級距電費（級距明細）' },
+      tooltip: {
+        callbacks: {
+          label: function (ctx) {
+            const b = breakdown[ctx.dataIndex];
+            const pct = totalCost > 0 ? (b.cost / totalCost * 100) : 0;
+            if (isPercent) {
+              return '占比 ' + pct.toLocaleString('zh-Hant-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%（' + formatMoney(b.cost) + '）';
+            }
+            return '電費 ' + formatMoney(b.cost) + '（' + pct.toLocaleString('zh-Hant-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%）';
+          },
+        },
+      },
+    },
     scales: {
-      x: { stacked: true, title: { display: true, text: '級距' } },
-      y: { stacked: true, beginAtZero: true, title: { display: true, text: '元' } },
+      x: isPercent
+        ? { beginAtZero: true, max: 100, title: { display: true, text: xTitle }, ticks: { callback: function (v) { return v + '%'; } } }
+        : (useLog
+          ? { type: 'logarithmic', min: 1, title: { display: true, text: xTitle }, ticks: { callback: function (v) { const n = Number(v); if ([1, 10, 100, 1000, 10000, 100000, 1000000, 10000000].indexOf(n) === -1 && n >= 100) return ''; return n.toLocaleString('zh-Hant-TW'); } } }
+          : { beginAtZero: true, title: { display: true, text: xTitle }, ticks: { callback: function (v) { return Number(v).toLocaleString('zh-Hant-TW'); } } }),
+      y: { title: { display: true, text: '級距' } },
     },
   });
 }
@@ -455,6 +517,20 @@ function bindFilters() {
     state.simTariff = this.value;
     debouncedCost();
   });
+  var costViewEl = $('costView');
+  if (costViewEl) {
+    costViewEl.addEventListener('change', function () {
+      state.costView = this.value;
+      if (state.latestCost) renderCost(state.latestCost.breakdown);
+    });
+  }
+  var costLogEl = $('costLog');
+  if (costLogEl) {
+    costLogEl.addEventListener('change', function () {
+      state.costLog = !!this.checked;
+      if (state.latestCost) renderCost(state.latestCost.breakdown);
+    });
+  }
   $('simCalc').addEventListener('click', calcCost);
 }
 

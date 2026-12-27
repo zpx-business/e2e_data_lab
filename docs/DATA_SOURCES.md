@@ -1,6 +1,6 @@
 # 資料來源、蒐集與清洗
 
-本專案需要三類資料：縣市工業用電量、台電電價級距、月度氣候。三個 collector 都已提供，透過 `ingest/run_all.py` 執行；來源失敗時可回退 `data/seed/`，也可用 `--no-fallback` 強制報錯。目前用電是真實快照，氣候與電價仍是示範資料。
+本專案需要三類資料：縣市工業用電量、台電電價級距、月度氣候。三個 collector 都已提供，透過 `ingest/run_all.py` 執行；來源失敗時可回退 `data/seed/`，也可用 `--no-fallback` 強制報錯。目前用電是真實快照、氣候優先載入 `data/seed/weather_summary.csv`（2023–2026 月彙整，缺檔才回退示範樣本 `cwa_weather.csv`），電價級距則仍是簡化示範資料。
 
 ## 三個來源
 
@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | data.gov.tw 資料集 29935 | 桃園市、臺中市、高雄市 2023 至 2026 年的工業部門月度用電量 | 下載台電資源檔 CSV；`ingest/taipower_usage.py` | `energy_usage.city_id`、`year`、`month`、`sector`、`usage_kwh`、`source` | 真實快照，135 筆，2023-01 至 2026-09 |
 | taipower.com.tw 電價公告 | 電價版本、生效日、夏月與非夏月費率、用戶類別、級距上下界 | `TAIPOWER_RATE_TABLE` 指定的 CSV 覆寫，或對公開頁面做最佳努力 HTML 解析；`ingest/taipower_rates.py` | `tariff_versions.*`、`tariff_tiers.*` | 示範級距，2 版 20 筆 |
-| opendata.cwa.gov.tw | 三城市月度平均氣溫與雨量 | 官方 REST API `O-A0001-001`；`ingest/cwa_weather.py` | `weather_monthly.city_id`、`year`、`month`、`avg_temp_c`、`rainfall_mm`、`source` | 示範樣本，135 筆 |
+| `weather_summary.csv` / opendata.cwa.gov.tw | 三城市月度平均氣溫與雨量 | 本機 `load_seed.py` 優先載入 `weather_summary.csv`；線上為 REST API `O-A0001-001`（`ingest/cwa_weather.py`） | `weather_monthly.city_id`、`year`、`month`、`avg_temp_c`、`rainfall_mm`、`source` | 月氣象彙整 144 筆（原始 6 城 288 筆）；無金鑰時 collector 回退 `cwa_weather.csv` |
 
 ### 用電資料
 

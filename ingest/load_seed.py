@@ -19,7 +19,7 @@ from app.models import City, EnergyUsage, TariffTier, TariffVersion, WeatherMont
 
 def _read(name: str) -> list[dict[str, str]]:
     path = Path(SEED_DIR) / name
-    with path.open(encoding="utf-8", newline="") as fh:
+    with path.open(encoding="utf-8-sig", newline="") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -67,7 +67,14 @@ def load_usage(db: Session, cities: dict[str, City], rows: list[dict[str, str]] 
 
 
 def load_weather(db: Session, cities: dict[str, City], rows: list[dict[str, str]] | None = None) -> int:
-    rows = rows if rows is not None else _read("cwa_weather.csv")
+    default_source = ""
+    if rows is None:
+        summary_path = Path(SEED_DIR) / "weather_summary.csv"
+        if summary_path.exists():
+            rows = _read("weather_summary.csv")
+            default_source = "月氣象彙整資料（weather_summary.csv）"
+        else:
+            rows = _read("cwa_weather.csv")
     written = 0
     for row in rows:
         city = normalize_city(row["city"])
@@ -87,7 +94,7 @@ def load_weather(db: Session, cities: dict[str, City], rows: list[dict[str, str]
             db.add(weather)
         weather.avg_temp_c = float(row["avg_temp_c"])
         weather.rainfall_mm = float(row["rainfall_mm"]) if row.get("rainfall_mm") not in (None, "") else None
-        weather.source = row.get("source", "")
+        weather.source = row.get("source") or default_source
         written += 1
     db.flush()
     return written

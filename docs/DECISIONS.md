@@ -65,7 +65,7 @@
 
 ### 後果
 
-- 優點：計算透明、可逐段驗算、適合 Dashboard 堆疊圖；不同版本與季節可比較。
+- 優點：計算透明、可逐段驗算、適合 Dashboard 橫向級距明細圖與明細表；不同版本與季節可比較。
 - 缺點：結果不是實際帳單，不能直接用於企業決策；`fixed_fee_per_month` 在示範資料為 0，無法展示基本費。
 - 風險：使用者可能忽略免責說明，把試算當成真實電費；簡報與 UI 必須把「假設 kWh」與「簡化級距」放在顯眼位置。
 - 相關文件：`docs/API.md` 的 `/energy/cost`、`CostOut.disclaimer`。
@@ -95,7 +95,7 @@
 
 ### 決定
 
-在 `app/dashboard/` 放置 `index.html`、`app.js`、`styles.css` 與本地 `vendor/chart.umd.min.js`，使用 Chart.js 直接呼叫 `/energy/*` 與 `/meta/*` API。`app/main.py` 將該目錄掛載到 `/static`，`/` 回傳 `index.html`。Dashboard 已完成六張圖：年度總用電量、月度趨勢、城市占比、年增率、用電量與月均溫雙軸、電費級距堆疊；另提供城市多選、起訖年份、月份篩選與電費試算器。
+在 `app/dashboard/` 放置 `index.html`、`app.js`、`styles.css` 與本地 `vendor/chart.umd.min.js`，使用 Chart.js 直接呼叫 `/energy/*` 與 `/meta/*` API。`app/main.py` 將該目錄掛載到 `/static`，`/` 回傳 `index.html`。Dashboard 已完成六張圖：年度總用電量、月度趨勢、城市占比、年增率、用電量與月均溫雙軸、電費試算級距明細圖（支援金額/占比切換、對數刻度與明細表）；另提供城市多選、起訖年份、月份篩選與電費試算器，以及獨立的 ML 預測報告頁 `/static/ml_report.html`。
 
 ### 後果
 

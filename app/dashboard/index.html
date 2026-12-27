@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <h1>台灣工業用電趨勢與電價試算</h1>
-  <p class="source-note" id="sourceNote">用電：台電各縣市工業用電（2023-01 至 2026-09，真實開放資料）；電價與氣候：示範資料，僅供專題展示，非正式統計。</p>
+  <p class="source-note" id="sourceNote">用電：台電各縣市工業用電（2023-01 至 2026-09，真實開放資料）；氣候：2023–2026 月氣象彙整資料（<code>weather_summary.csv</code>，缺檔時回退示範樣本）；電價：簡化示範級距，非台電正式公告。 <a href="/static/ml_report.html" style="color:inherit;text-decoration:underline;margin-left:8px;">查看 ML 預測報告</a></p>
 </header>
 
 <section class="panel filter-panel" id="filterPanel">
@@ -49,7 +49,38 @@
   <div class="chart-card"><h3>城市用電占比（所選期間）</h3><div class="chart-wrap"><canvas id="chart-share"></canvas></div><div class="chart-empty" id="empty-share">無資料</div></div>
   <div class="chart-card"><h3>年增率（各城市）</h3><div class="chart-wrap"><canvas id="chart-yoy"></canvas></div><div class="chart-empty" id="empty-yoy">無資料</div></div>
   <div class="chart-card"><h3>用電量與月均溫（雙軸）</h3><div class="chart-wrap"><canvas id="chart-weather"></canvas></div><div class="chart-empty" id="empty-weather">無資料</div></div>
-  <div class="chart-card"><h3>電費試算級距堆疊</h3><div class="chart-wrap"><canvas id="chart-cost"></canvas></div><div class="chart-empty" id="empty-cost">無資料</div></div>
+  <div class="chart-card cost-card">
+    <div class="cost-card-head">
+      <h3>電費試算級距明細</h3>
+      <div class="cost-controls">
+        <label class="cost-control">顯示
+          <select id="costView">
+            <option value="amount" selected>金額(元)</option>
+            <option value="percent">占比(%)</option>
+          </select>
+        </label>
+        <label class="cost-control cost-check"><input type="checkbox" id="costLog">對數刻度</label>
+      </div>
+    </div>
+    <div class="chart-wrap chart-wrap-cost"><canvas id="chart-cost"></canvas></div>
+    <div class="chart-empty" id="empty-cost">無資料</div>
+    <div class="cost-table-wrap">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>級距</th>
+            <th>適用度數(kWh)</th>
+            <th>費率(元/kWh)</th>
+            <th>該級電費(元)</th>
+            <th>占比</th>
+          </tr>
+        </thead>
+        <tbody id="costTableBody">
+          <tr><td colspan="5" class="cost-table-empty">無資料</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="panel simulator-panel" id="simulatorPanel">
