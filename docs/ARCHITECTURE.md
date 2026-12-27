@@ -196,8 +196,7 @@ PostgreSQL 主庫
 
 - 沒有使用者認證與授權，所有 API 都是公開讀取，`POST /energy/cost` 也不寫入資料庫。
 - CORS 目前允許所有來源，正式環境應改成明確的前端網域。
-- `/health` 即使資料庫查詢失敗也會回傳 `status: ok`，並以 `cities: 0` 表示查詢失敗或空庫；監控時不能只看 HTTP 200，還要檢查 `cities` 與 `database`。
+- `/health` 在資料庫查詢失敗時會回傳 HTTP `503`、`status: "error"` 與 `cities: 0`；若連線正常但為空庫則回傳 HTTP `200` 與 `cities: 0`，監控時建議同時檢查狀態碼、`cities` 與 `database`。
 - `Base.metadata.create_all()` 不會處理欄位變更，也沒有版本化遷移。
 - 用電是台電縣市工業聚合資料，不能推論個別企業；氣候與電價目前是示範資料。
-- Dashboard 頁首目前仍寫「示範樣本種子資料」，與實際用電來源不一致；資料性質應以資料庫 `source` 欄為準。
 - `ingestion_runs` 沒有資料庫層的列舉約束，`status` 的合法值由 `log_run()` 與 collector 約定。

@@ -37,19 +37,19 @@
 
 ## 2. 任務分工
 
-三位成員各負責一個資料來源，並共同維護資料庫、API、Dashboard、雲端備援與文件。姓名欄在正式簡報時填入。
+三位成員為 **Dennis**、**Thomas** 與 **Gabriel**，各負責一個資料來源，並共同維護資料庫、API、Dashboard、雲端備援與文件（若實際分工順序與下表不同，可依團隊確認結果調整）。
 
 | 成員 | 負責資料源 | 主要工作 | 共同工作 |
 |---|---|---|---|
-| 成員 A（姓名待填） | 台電縣市工業用電統計 | data.gov.tw 資料集 29935 確認、`taipower_usage.py`、城市與部門清洗、`usage` 查詢與比較 API | 資料庫 schema、API 契約、Dashboard、備份演練、文件與簡報 |
-| 成員 B（姓名待填） | 台電電價公告 | `taipower_rates.py`、版本與級距建模、`cost` 試算服務、電價 API | 同上 |
-| 成員 C（姓名待填） | 中央氣象署氣候資料 | `cwa_weather.py`、CWA API key、月平均氣溫與雨量清洗、`weather` API 與圖表 | 同上 |
+| Dennis | 台電縣市工業用電統計 | data.gov.tw 資料集 29935 確認、`taipower_usage.py`、城市與部門清洗、`usage` 查詢與比較 API | 資料庫 schema、API 契約、Dashboard、備份演練、文件與簡報 |
+| Gabriel | 台電電價公告 | `taipower_rates.py`、版本與級距建模、`cost` 試算服務、電價 API | 同上 |
+| Thomas | 中央氣象署氣候資料 | `cwa_weather.py`、CWA API key、`weather_summary.csv` 月平均氣溫與雨量清洗、`weather` API、UI 調整與 ML 預測報告 | 同上 |
 
 ### 分工原則
 
 - 每個資料源都有單一負責人，從蒐集、清洗、欄位映射到 API 輸出都要能解釋。
 - 資料庫 schema 由三人共同審查，避免各自為政造成欄位衝突。
-- 電費試算的公式由成員 B 主導，但成員 A 與 C 要用實際查詢結果驗算。
+- 電費試算的公式由 Gabriel 主導，但 Dennis 與 Thomas 要用實際查詢結果驗算。
 - Dashboard 與簡報由三人共同排練，確保每個人都能說明整體架構，而不只熟悉自己的資料源。
 
 ## 3. 工作時程
@@ -83,7 +83,7 @@ gantt
 - M1 資料源與欄位確認：三個來源都能說明資料集、欄位、單位與更新頻率；用電已確認是資料集 29935 的工業月資料。
 - M2 資料庫可重現：`python scripts/init_db.py` 在乾淨環境建立六個表並載入種子，重跑不產生重複月度列。
 - M3 API 可展示：`/docs` 可完成查詢、比較、趨勢與電費試算，`scripts/verify_project.py` 的 13 項檢查全部通過。
-- M4 Dashboard 可操作：六張圖與城市、期間、月份篩選可運作，電費試算器可即時更新堆疊圖。
+- M4 Dashboard 可操作：六張圖與城市、期間、月份篩選可運作，電費試算器可即時更新橫向級距明細圖（金額/占比切換、對數刻度）與明細表。
 - M5 備援可驗證：`backup_sync.py` 完成 dump、restore、sync、verify，`failover_check.py` 完成切換前主備檢查。
 - M6 文件與簡報完成：README、七份 docs 與口頭報告一致，內容以已實作的功能為準。
 
@@ -186,7 +186,7 @@ flowchart LR
 | 城市用電占比環圈圖 | `/energy/compare` | 年度、月份 |
 | 年增率長條圖 | `/energy/compare` | 年度、月份 |
 | 用電量與月均溫雙軸折線圖 | `/energy/trend`、`/energy/weather` | 城市、起訖年月 |
-| 電費級距堆疊長條圖 | `/energy/cost` | kWh、月份、版本 |
+| 電費試算級距明細圖與明細表 | `/energy/cost` | kWh、月份、版本、顯示模式、對數刻度 |
 
 Dashboard 另有城市多選、起始年份、結束年份、月份篩選，變更後約 300 毫秒 debounce 重新查詢；四個資料端點以 `Promise.allSettled` 並行送出。KPI 顯示期間總用電量、用電最高城市、試算總電費與平均單位電價。Dashboard 沒有直接呼叫 `/energy/usage`，明細查詢仍以 Swagger 或 curl 操作。
 

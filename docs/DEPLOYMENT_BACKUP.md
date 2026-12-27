@@ -77,7 +77,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
 curl -s http://127.0.0.1:8000/health
 ```
 
-預期 `database` 為 `postgresql`，`cities` 大於 0。`/health` 查詢失敗時仍可能回傳 200，因此還要實際查資料庫。
+預期 HTTP `200`、`database` 為 `postgresql`，且 `cities` 大於 0。若資料庫無法查詢，`/health` 會回傳 HTTP `503` 與 `status: "error"`；若要確認資料表內容，仍建議搭配實際查詢或 `failover_check.py`。
 
 ## 雲端備援選擇
 
@@ -158,6 +158,7 @@ python scripts/backup_sync.py verify \
 cities: local=3 standby=3 OK
 energy_usage: local=135 standby=135 OK
 weather_monthly: local=135 standby=135 OK
+tariff_versions: local=2 standby=2 OK
 tariff_tiers: local=20 standby=20 OK
 PASS: local and standby row counts match
 ```
@@ -181,6 +182,7 @@ standby reachable:  True
 cities: primary=3 standby=3 OK
 energy_usage: primary=135 standby=135 OK
 weather_monthly: primary=135 standby=135 OK
+tariff_versions: primary=2 standby=2 OK
 tariff_tiers: primary=20 standby=20 OK
 latest period: primary=2026-09 standby=2026-09 OK
 PASS: pre-failover checks passed
