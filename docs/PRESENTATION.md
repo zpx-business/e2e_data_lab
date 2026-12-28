@@ -58,24 +58,24 @@
 
 ```mermaid
 gantt
-    title 專題規劃時程 2026 秋冬
+    title 專題時程 2026/12/09 - 2026/12/28
     dateFormat YYYY-MM-DD
     axisFormat %m/%d
     section 規劃與蒐集
-    題目確認與資料源盤點 :a1, 2026-09-28, 7d
-    欄位規格與 API 契約 :a2, after a1, 7d
-    台電用電統計蒐集 :a3, 2026-10-12, 14d
-    台電電價蒐集 :a4, 2026-10-12, 14d
-    氣象署 API 蒐集 :a5, 2026-10-12, 14d
+    題目確認與資料源盤點 :a1, 2026-12-09, 2d
+    欄位規格與 API 契約 :a2, after a1, 2d
+    台電用電統計蒐集 :a3, after a2, 3d
+    台電電價蒐集 :a4, after a2, 3d
+    氣象署 API 蒐集 :a5, after a2, 3d
     section 資料庫與 API
-    清洗與資料庫匯入 :a6, after a3, 14d
-    FastAPI 與電費試算 :a7, 2026-11-02, 14d
+    清洗與資料庫匯入 :a6, after a3, 3d
+    FastAPI 與電費試算 :a7, 2026-12-17, 4d
     section 展示與維運
-    Dashboard 六張圖 :a8, 2026-11-16, 21d
-    雲端備援與切換演練 :a9, 2026-11-23, 14d
+    Dashboard 六張圖 :a8, 2026-12-19, 5d
+    雲端備援與切換演練 :a9, 2026-12-22, 4d
     section 交付
-    文件與簡報 :a10, 2026-12-01, 14d
-    成果展示 :milestone, m1, 2026-12-18, 0d
+    文件與簡報 :a10, 2026-12-24, 4d
+    成果驗收 :milestone, m1, 2026-12-28, 0d
 ```
 
 ### 里程碑
