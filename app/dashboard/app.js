@@ -37,8 +37,11 @@ function formatMoney(value) {
   return Math.round(value).toLocaleString('zh-Hant-TW') + ' 元';
 }
 
+const APP_BASE = new URL('.', window.location.href).pathname;
+
 async function json(path) {
-  const res = await fetch(path);
+  const cleanPath = path.replace(/^\/+/, '');
+  const res = await fetch(APP_BASE + cleanPath);
   if (!res.ok) {
     throw new Error(res.status + ' ' + res.statusText);
   }

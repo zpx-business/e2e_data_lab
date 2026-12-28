@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 
 from . import __version__
-from .config import DASHBOARD_DIR, DATABASE_URL
+from .config import DASHBOARD_DIR, DATABASE_URL, ROOT_PATH
 from .database import Base, engine
 from .models import City
 from .routers import energy, meta
@@ -31,6 +31,7 @@ app = FastAPI(
         "資料蒐集、清洗與資料庫設計見專案 README。"
     ),
     version=__version__,
+    root_path=ROOT_PATH,
     lifespan=lifespan,
 )
 

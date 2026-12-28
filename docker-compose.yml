@@ -1,0 +1,20 @@
+services:
+  dragon:
+    build: .
+    container_name: dragon
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - ROOT_PATH=${ROOT_PATH:-}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-*}
+    ports:
+      # On a shared server with a local reverse proxy, use:
+      # "127.0.0.1:${HOST_PORT:-8000}:8000"
+      # Or omit the host port ("8000") to let Docker pick a random port.
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
